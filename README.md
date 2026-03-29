@@ -15,7 +15,7 @@ A self-contained Beamer presentation template built on the [Metropolis](https://
 - **Navigation system** — hyperlinked buttons between main and backup slides
 - **Custom title & thank-you pages** — TikZ-drawn, no Metropolis default frames
 - **Backup slide section** — distinct muted styling, excluded from slide count
-- **Makefile** — `pdf`, `handout`, `quick`, `clean` targets
+- **Makefile** — `pdf`, `quick`, `clean`, `cleanall` targets
 
 ## Requirements
 
@@ -29,8 +29,8 @@ You need a full TeX Live or MacTeX installation with the following packages:
 | `beamertheme-metropolis` | Metropolis theme                  |
 | `pgf` / `tikz`          | Diagrams, progress bar, title page|
 | `tcolorbox`              | Result and takeaway boxes         |
-| `pgfplots`               | Plots (optional, loaded)          |
 | `booktabs`               | Clean table rules                 |
+| `colortbl`               | Highlighted table cells           |
 | `appendixnumberbeamer`   | Exclude backup slides from count  |
 | `etoolbox`               | LaTeX programming utilities       |
 | `amsmath`, `amssymb`, `mathtools` | Mathematics              |
@@ -60,7 +60,7 @@ If you prefer a smaller installation, use [BasicTeX](https://www.tug.org/mactex/
 brew install --cask basictex
 # Open a new terminal, then:
 sudo tlmgr update --self
-sudo tlmgr install beamer metropolis pgf tcolorbox pgfplots booktabs \
+sudo tlmgr install beamer metropolis pgf tcolorbox booktabs colortbl \
   appendixnumberbeamer etoolbox mathtools environ trimspaces
 ```
 
@@ -112,9 +112,6 @@ make pdf
 # or directly:
 pdflatex presentation.tex && pdflatex presentation.tex
 
-# Build handout (no overlays)
-make handout
-
 # Clean build artifacts
 make clean
 ```
@@ -138,8 +135,6 @@ Near the top of `presentation.tex`, you will find two `\documentclass` lines. Un
 % Handout mode (no overlays):
 %\documentclass[12pt,aspectratio=169,handout]{beamer}
 ```
-
-Or use `make handout`, which handles the swap automatically.
 
 ### Changing Part Colours
 
@@ -175,7 +170,7 @@ Link a main slide to a backup slide:
 
 ```
 presentation.tex   — Main presentation file (preamble + slides)
-Makefile            — Build targets: pdf, handout, quick, clean
+Makefile            — Build targets: pdf, quick, clean, cleanall
 figures/            — Place your figures here (PDF or PNG)
 LICENSE             — MIT
 README.md           — This file

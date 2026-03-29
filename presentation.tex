@@ -4,7 +4,6 @@
 %
 %  Features:
 %    - Metropolis theme with 16:9 aspect ratio
-%    - Handout/presentation mode toggle (comment/uncomment below)
 %    - 4-colour semantic palette with per-part colour tracking
 %    - TikZ progress bar in footline
 %    - Navigation buttons: jump to backup slides and back
@@ -14,12 +13,15 @@
 %
 %  Usage:
 %    pdflatex presentation.tex
-%    (or use the Makefile: make pdf / make handout)
+%    (or use the Makefile: make pdf)
+%
+%  Handout mode (disables overlays):
+%    Comment out the first \documentclass line and uncomment the second.
 %
 % ============================================================
 
 % --- Mode toggle: uncomment ONE of the two lines below ---
-\documentclass[12pt,aspectratio=169]{beamer}           % Presentation mode (overlays active)
+\documentclass[12pt,aspectratio=169]{beamer}           % Presentation mode
 %\documentclass[12pt,aspectratio=169,handout]{beamer}   % Handout mode (no overlays)
 
 % ============================================================
@@ -30,7 +32,7 @@
 \usepackage{booktabs}
 \usepackage{colortbl}
 \usepackage{appendixnumberbeamer}
-\usepackage[most]{tcolorbox}
+\usepackage[skins]{tcolorbox}
 \usepackage{etoolbox}
 \usepackage{tikz}
 \usetikzlibrary{
@@ -39,25 +41,16 @@
   decorations.pathreplacing,
   decorations.pathmorphing,
   calc,
-  shapes.geometric,
-  fadings
+  shapes.geometric
 }
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
+% \usepackage{pgfplots}          % Uncomment if you need plots
+% \pgfplotsset{compat=newest}    % Set after \usetheme to take effect
 \usepackage{hyperref}
 
 % ============================================================
 %  THEME SETUP
 % ============================================================
 \usetheme{metropolis}
-
-% --- Compact title bar (reduce vertical padding) ---
-\setbeamertemplate{frametitle}{%
-  \nointerlineskip
-  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt,leftskip=1.2ex,rightskip=1.2ex,dp=1.2ex]{frametitle}
-    \usebeamerfont{frametitle}\insertframetitle
-  \end{beamercolorbox}%
-}
 
 % Suppress automatic section title frames
 \AtBeginSection{}
@@ -93,7 +86,6 @@
       (current page.south west) rectangle
       ([yshift=2.5pt] current page.south east);
     % Progress fill (proportional to slide number)
-    % Note: use \pgfmathsetmacro to avoid clash between mathtools \ratio and TikZ calc \ratio
     \pgfmathsetmacro{\progressfraction}{\insertframenumber/\inserttotalframenumber}
     \fill[\currentpartcolor]
       (current page.south west) rectangle
@@ -184,7 +176,7 @@
 %  Use these to create hyperlinked jumps between main and
 %  backup slides.
 %
-%  \navblock{label}           — small navigation button
+%  \navblock{label}           — small navigation marker
 %  \backuplink{label}{text}   — button that jumps TO a backup slide
 %  \returnlink{label}{text}   — button on a backup slide that returns
 
@@ -204,15 +196,6 @@
     \tikz[baseline=-0.5ex]{%
       \node[rounded corners=2pt, fill=accent3!15, inner sep=2pt,
             font=\tiny\color{accent3}] {$\leftarrow$\,#2};}}}
-
-% ============================================================
-%  MATH SHORTCUTS (add your own here)
-% ============================================================
-\DeclareMathOperator{\Tr}{Tr}
-\newcommand{\ket}[1]{\lvert #1 \rangle}
-\newcommand{\bra}[1]{\langle #1 \rvert}
-\newcommand{\braket}[2]{\langle #1 | #2 \rangle}
-\newcommand{\expect}[1]{\langle #1 \rangle}
 
 % ============================================================
 %  METADATA
@@ -236,7 +219,7 @@
 \setbeamertemplate{footline}{}
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[overlay, remember picture]
-    % Background gradient
+    % Background
     \fill[accent1!8]
       (current page.south west) rectangle (current page.north east);
     % Decorative bar
@@ -353,9 +336,8 @@
   with a green left border:
 
   \begin{takeawaybox}
-    The stabiliser formalism is efficiently simulable.
-    Contextuality is a necessary resource for quantum speedup
-    in this computational model.
+    Takeaway boxes are useful for summaries, conclusions,
+    or key messages that you want the audience to remember.
   \end{takeawaybox}
 
   \medskip
@@ -395,7 +377,7 @@
 
 % ==================== SLIDE 9: EQUATIONS ====================
 \begin{frame}{Equations}
-  Inline math uses the standard \texttt{\$...\$} delimiters: $E = mc^2$.
+  Inline math: $E = mc^2$.
 
   Display equations:
   \begin{equation}
@@ -404,13 +386,12 @@
 
   Aligned multi-line:
   \begin{align}
-    \Tr[\hat{\rho}]    &= 1 \\
-    \Tr[\hat{\rho}^2]  &\leq 1
+    \langle \hat{A} \rangle &= \mathrm{Tr}[\hat{\rho}\,\hat{A}] \\
+    S(\hat{\rho}) &= -\mathrm{Tr}[\hat{\rho} \log \hat{\rho}]
   \end{align}
 
-  Math shortcuts defined in the preamble:
-  $\ket{\psi} = \alpha\ket{0} + \beta\ket{1}$,\quad
-  $\braket{\phi}{\psi}$,\quad $\expect{\hat{O}}$.
+  Add your own math shortcuts (e.g.\ from the \texttt{physics} or
+  \texttt{braket} packages) in the preamble.
 \end{frame}
 
 % ==================== SLIDE 10: TABLE =======================
