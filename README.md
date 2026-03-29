@@ -104,7 +104,7 @@ sudo dnf install texlive-scheme-full
 
 ```sh
 # Clone (or use as GitHub template)
-git clone https://github.com/YOUR_USERNAME/beamer-template.git
+git clone https://github.com/Sanchit-Srivastava/beamer-template.git
 cd beamer-template
 
 # Build the PDF
@@ -126,6 +126,7 @@ make clean
 
 ### Switching Between Presentation and Handout Mode
 
+The handout mode can be toggled to generate a pdf without pauses, which makes it convenient for things like proofreading or printing.
 Near the top of `presentation.tex`, you will find two `\documentclass` lines. Uncomment the one you want:
 
 ```latex
@@ -179,13 +180,7 @@ README.md           — This file
 
 ## Using as a GitHub Template
 
-To make this a GitHub template repository:
-
-1. Push to GitHub
-2. Go to **Settings** > **General**
-3. Check **Template repository**
-
-Others can then click **Use this template** to create a new repo with this structure.
+Click the **Use this template** option to create a new repo with this structure.
 
 ## Colour Reference
 
