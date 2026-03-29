@@ -117,7 +117,6 @@
 %  \parttitle{colour}{Part Label}{Title}{Subtitle}
 \newcommand{\parttitle}[4]{%
   \begingroup
-  \setbeamercolor{background canvas}{bg=#1!10}
   \begin{frame}[plain,noframenumbering]
     \vfill
     \begin{center}
@@ -219,9 +218,6 @@
 \setbeamertemplate{footline}{}
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[overlay, remember picture]
-    % Background
-    \fill[accent1!8]
-      (current page.south west) rectangle (current page.north east);
     % Decorative bar
     \fill[accent1]
       ([yshift=-2cm] current page.north west)
@@ -423,15 +419,15 @@
 \begin{frame}{TikZ Flowchart}
   \centering
   \begin{tikzpicture}[
-    node distance=1.2cm and 2cm,
+    node distance=0.9cm and 1.2cm,
     block/.style={
       rectangle, rounded corners=3pt, draw=accent4, fill=accent4!8,
-      minimum width=2.8cm, minimum height=0.9cm,
+      minimum width=2.2cm, minimum height=0.8cm,
       font=\small, align=center
     },
     decision/.style={
       diamond, draw=accent2, fill=accent2!8,
-      minimum width=2cm, minimum height=1cm,
+      minimum width=1.6cm, minimum height=0.8cm,
       font=\small, align=center, aspect=2
     },
     arr/.style={-{Stealth[length=5pt]}, thick, mainBlack!70}
@@ -440,7 +436,7 @@
     \node[block, right=of input] (proc)   {Process};
     \node[decision, right=of proc] (check) {Valid?};
     \node[block, right=of check] (output) {Output};
-    \node[block, below=0.8cm of check] (fix)  {Fix errors};
+    \node[block, below=0.7cm of check] (fix)  {Fix errors};
 
     \draw[arr] (input) -- (proc);
     \draw[arr] (proc)  -- (check);
@@ -532,8 +528,6 @@
 \setbeamertemplate{footline}{}
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[overlay, remember picture]
-    \fill[accent1!8]
-      (current page.south west) rectangle (current page.north east);
     \fill[accent1]
       ([yshift=1cm] current page.south west)
       rectangle ([yshift=1.08cm] current page.south east);
