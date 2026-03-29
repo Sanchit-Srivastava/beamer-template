@@ -1,0 +1,609 @@
+% ============================================================
+%  Beamer Presentation Template — Metropolis Theme (16:9)
+% ============================================================
+%
+%  Features:
+%    - Metropolis theme with 16:9 aspect ratio
+%    - Handout/presentation mode toggle (comment/uncomment below)
+%    - 4-colour semantic palette with per-part colour tracking
+%    - TikZ progress bar in footline
+%    - Navigation buttons: jump to backup slides and back
+%    - Custom commands: resultbox, takeawaybox, bigquestion, etc.
+%    - Custom title page and thank-you page (TikZ)
+%    - Backup slide section with distinct styling
+%
+%  Usage:
+%    pdflatex presentation.tex
+%    (or use the Makefile: make pdf / make handout)
+%
+% ============================================================
+
+% --- Mode toggle: uncomment ONE of the two lines below ---
+\documentclass[12pt,aspectratio=169]{beamer}           % Presentation mode (overlays active)
+%\documentclass[12pt,aspectratio=169,handout]{beamer}   % Handout mode (no overlays)
+
+% ============================================================
+%  PACKAGES
+% ============================================================
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{appendixnumberbeamer}
+\usepackage[most]{tcolorbox}
+\usepackage{etoolbox}
+\usepackage{tikz}
+\usetikzlibrary{
+  arrows.meta,
+  positioning,
+  decorations.pathreplacing,
+  decorations.pathmorphing,
+  calc,
+  shapes.geometric,
+  fadings
+}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{hyperref}
+
+% ============================================================
+%  THEME SETUP
+% ============================================================
+\usetheme{metropolis}
+
+% --- Compact title bar (reduce vertical padding) ---
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt,leftskip=1.2ex,rightskip=1.2ex,dp=1.2ex]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+}
+
+% Suppress automatic section title frames
+\AtBeginSection{}
+
+% ============================================================
+%  COLOUR PALETTE
+% ============================================================
+%  Four semantic accent colours.  Use them consistently:
+%    accent1 (blue)   — tasks, questions, operational
+%    accent2 (red)    — results, alerts, emphasis
+%    accent3 (green)  — takeaways, classical baselines
+%    accent4 (purple) — special resources, highlights
+
+\definecolor{accent1}{HTML}{1565C0}   % Blue
+\definecolor{accent2}{HTML}{C62828}   % Red
+\definecolor{accent3}{HTML}{2E7D32}   % Green
+\definecolor{accent4}{HTML}{6A1B9A}   % Purple
+
+\definecolor{bgLight}{HTML}{F5F5F5}
+\definecolor{bgWarm}{HTML}{FFF8E1}
+\definecolor{mainBlack}{HTML}{263238}
+
+% Default part colour (used by progress bar and itemize markers)
+\newcommand{\currentpartcolor}{accent1}
+
+% ============================================================
+%  FOOTLINE — Progress bar + slide counter
+% ============================================================
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[overlay, remember picture]
+    % Background bar (full width)
+    \fill[mainBlack!20]
+      (current page.south west) rectangle
+      ([yshift=2.5pt] current page.south east);
+    % Progress fill (proportional to slide number)
+    % Note: use \pgfmathsetmacro to avoid clash between mathtools \ratio and TikZ calc \ratio
+    \pgfmathsetmacro{\progressfraction}{\insertframenumber/\inserttotalframenumber}
+    \fill[\currentpartcolor]
+      (current page.south west) rectangle
+      ([yshift=2.5pt, xshift=\progressfraction\paperwidth]
+        current page.south west);
+    % Slide counter
+    \node[anchor=south east, font=\tiny\color{mainBlack!60}]
+      at ([yshift=3pt, xshift=-4pt] current page.south east)
+      {\insertframenumber/\inserttotalframenumber};
+  \end{tikzpicture}%
+}
+
+% ============================================================
+%  ITEMIZE MARKERS — Coloured by \currentpartcolor
+% ============================================================
+\setbeamertemplate{itemize item}{%
+  \tikz[baseline=-0.5ex]\fill[\currentpartcolor] (0,0) circle (0.18em);}
+\setbeamertemplate{itemize subitem}{%
+  \tikz[baseline=-0.5ex]\draw[\currentpartcolor, thick] (0,0) circle (0.15em);}
+\setbeamertemplate{itemize subsubitem}{%
+  \tikz[baseline=-0.6ex]\fill[\currentpartcolor]
+    (0,0) -- (0.2em,0.35em) -- (0.4em,0) -- cycle;}
+
+% ============================================================
+%  CUSTOM COMMANDS
+% ============================================================
+
+% --- Part title slide (full-frame section divider) ---
+%  \parttitle{colour}{Part Label}{Title}{Subtitle}
+\newcommand{\parttitle}[4]{%
+  \begingroup
+  \setbeamercolor{background canvas}{bg=#1!10}
+  \begin{frame}[plain,noframenumbering]
+    \vfill
+    \begin{center}
+      {\color{#1}\Large\textsc{#2}}\\[6pt]
+      {\color{mainBlack}\LARGE\textbf{#3}}\\[6pt]
+      {\color{mainBlack!70}\normalsize #4}
+    \end{center}
+    \vfill
+  \end{frame}
+  \endgroup
+}
+
+% --- Result box (highlighted finding) ---
+\newtcolorbox{resultbox}{
+  colback=accent2!8,
+  colframe=accent2!50,
+  boxrule=0.5pt,
+  arc=3pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  fontupper=\small
+}
+
+% --- Takeaway box (green left-rule) ---
+\newtcolorbox{takeawaybox}{
+  colback=accent3!5,
+  colframe=accent3!5,
+  borderline west={3pt}{0pt}{accent3},
+  boxrule=0pt,
+  arc=0pt,
+  left=8pt, right=6pt, top=4pt, bottom=4pt,
+  fontupper=\small
+}
+
+% --- Big question (centred heading) ---
+\newcommand{\bigquestion}[1]{%
+  \begin{center}
+    {\Large\color{accent1}\textbf{#1}}\\[2pt]
+    {\color{accent1}\rule{0.5\textwidth}{0.8pt}}
+  \end{center}
+}
+
+% --- Bridge heading (inter-section transition) ---
+\newcommand{\bridgehead}[1]{%
+  {\centering\large\color{mainBlack!60}\textit{#1}\par\vspace{6pt}}}
+
+% --- Backup slide title prefix ---
+\newcommand{\backuptitle}[1]{%
+  {\color{mainBlack!50}\small [Backup]}\; #1}
+
+% --- Highlighted table cell ---
+\newcommand{\hlcell}[1]{\cellcolor{accent2!12}$#1$}
+
+% ============================================================
+%  NAVIGATION BUTTONS
+% ============================================================
+%  Use these to create hyperlinked jumps between main and
+%  backup slides.
+%
+%  \navblock{label}           — small navigation button
+%  \backuplink{label}{text}   — button that jumps TO a backup slide
+%  \returnlink{label}{text}   — button on a backup slide that returns
+
+\newcommand{\navblock}[1]{%
+  \tikz[baseline=-0.5ex]{%
+    \node[rounded corners=2pt, fill=accent1!15, inner sep=2pt,
+          font=\tiny\color{accent1}] {#1};}}
+
+\newcommand{\backuplink}[2]{%
+  \hyperlink{#1}{%
+    \tikz[baseline=-0.5ex]{%
+      \node[rounded corners=2pt, fill=accent1!15, inner sep=2pt,
+            font=\tiny\color{accent1}] {#2\,$\to$};}}}
+
+\newcommand{\returnlink}[2]{%
+  \hyperlink{#1}{%
+    \tikz[baseline=-0.5ex]{%
+      \node[rounded corners=2pt, fill=accent3!15, inner sep=2pt,
+            font=\tiny\color{accent3}] {$\leftarrow$\,#2};}}}
+
+% ============================================================
+%  MATH SHORTCUTS (add your own here)
+% ============================================================
+\DeclareMathOperator{\Tr}{Tr}
+\newcommand{\ket}[1]{\lvert #1 \rangle}
+\newcommand{\bra}[1]{\langle #1 \rvert}
+\newcommand{\braket}[2]{\langle #1 | #2 \rangle}
+\newcommand{\expect}[1]{\langle #1 \rangle}
+
+% ============================================================
+%  METADATA
+% ============================================================
+\title{Your Presentation Title}
+\subtitle{Subtitle or Occasion}
+\author{Author Name}
+\institute{Department, University}
+\date{\today}
+
+% ############################################################
+%  DOCUMENT
+% ############################################################
+\begin{document}
+
+% ============================================================
+%  TITLE PAGE (Custom TikZ)
+% ============================================================
+% ==================== SLIDE 1: TITLE PAGE ===================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[overlay, remember picture]
+    % Background gradient
+    \fill[accent1!8]
+      (current page.south west) rectangle (current page.north east);
+    % Decorative bar
+    \fill[accent1]
+      ([yshift=-2cm] current page.north west)
+      rectangle ([yshift=-2.08cm] current page.north east);
+    % Title block
+    \node[anchor=west, text width=0.85\paperwidth, inner sep=0pt]
+      at ([xshift=1.5cm, yshift=-3.5cm] current page.north west)
+      {\LARGE\color{mainBlack}\textbf{\inserttitle}\\[8pt]
+       \large\color{mainBlack!70}\insertsubtitle};
+    % Author and affiliation
+    \node[anchor=west, text width=0.5\paperwidth, inner sep=0pt]
+      at ([xshift=1.5cm, yshift=2.5cm] current page.south west)
+      {\normalsize\color{mainBlack}\insertauthor\\[2pt]
+       \small\color{mainBlack!60}\insertinstitute\\[2pt]
+       \small\color{mainBlack!60}\insertdate};
+  \end{tikzpicture}
+\end{frame}
+}
+
+% ============================================================
+%  PART I — BASICS
+% ============================================================
+\renewcommand{\currentpartcolor}{accent1}
+
+\parttitle{accent1}{Part I}{Basic Slide Types}{Text, lists, and emphasis}
+
+% ==================== SLIDE 2: TEXT & LISTS ==================
+\begin{frame}{Text and Lists}
+  A basic slide with text and a bulleted list.
+  \begin{itemize}
+    \item First-level item — filled circle marker
+    \begin{itemize}
+      \item Second-level item — hollow circle marker
+      \begin{itemize}
+        \item Third-level item — triangle marker
+      \end{itemize}
+    \end{itemize}
+    \item Markers inherit the current part colour via
+          \texttt{\textbackslash currentpartcolor}
+  \end{itemize}
+
+  \medskip
+  Colours change automatically when you call
+  \texttt{\textbackslash renewcommand\{\textbackslash currentpartcolor\}\{accent2\}}.
+\end{frame}
+
+% ==================== SLIDE 3: OVERLAYS =====================
+\begin{frame}{Overlays (Presentation Mode)}
+  Items appear one at a time in presentation mode.
+  In handout mode, everything is visible at once.
+
+  \begin{itemize}[<+->]
+    \item First point (visible from overlay 1)
+    \item Second point (visible from overlay 2)
+    \item Third point (visible from overlay 3)
+  \end{itemize}
+
+  \only<4>{%
+    \medskip
+    \textbf{This text only appears on the final overlay.}
+    Use \texttt{\textbackslash only<N>\{...\}} for conditional content.
+  }
+\end{frame}
+
+% ==================== SLIDE 4: COLUMNS ======================
+\begin{frame}{Two-Column Layout}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Left column}
+
+      Use \texttt{columns} with \texttt{[T]} for top-aligned content.
+      Good for side-by-side comparisons, figure + text, or two lists.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Right column}
+
+      Each column gets roughly half the text width.
+      Adjust the fraction as needed.
+
+      \begin{itemize}
+        \item Bullet points work here too
+        \item Markers follow the part colour
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+%  PART II — CUSTOM BOXES
+% ============================================================
+\renewcommand{\currentpartcolor}{accent2}
+
+\parttitle{accent2}{Part II}{Custom Boxes and Highlights}{Result boxes, takeaways, and questions}
+
+% ==================== SLIDE 5: RESULT BOX ===================
+\begin{frame}{Result Box}
+  The \texttt{resultbox} environment creates a highlighted box for key findings:
+
+  \begin{resultbox}
+    The fidelity scales as $F \sim 1 - O(1/n)$ for $n$ qubits,
+    confirming polynomial overhead in the error-corrected regime.
+  \end{resultbox}
+
+  \medskip
+  Styled with \texttt{accent2} (red) background and border.
+  Defined via \texttt{tcolorbox} — customise colours in the preamble.
+\end{frame}
+
+% ==================== SLIDE 6: TAKEAWAY BOX =================
+\begin{frame}{Takeaway Box}
+  The \texttt{takeawaybox} environment highlights a key takeaway
+  with a green left border:
+
+  \begin{takeawaybox}
+    The stabiliser formalism is efficiently simulable.
+    Contextuality is a necessary resource for quantum speedup
+    in this computational model.
+  \end{takeawaybox}
+
+  \medskip
+  Styled with \texttt{accent3} (green) left rule.
+  Use it for summaries, conclusions, or ``bottom line'' statements.
+\end{frame}
+
+% ==================== SLIDE 7: BIG QUESTION =================
+\begin{frame}{Big Question}
+  The \texttt{\textbackslash bigquestion\{\}} command creates a centred,
+  underlined heading for posing key questions:
+
+  \bigquestion{Can we quantify the resource cost?}
+
+  \medskip
+  Use this to frame a research question or motivate the next section.
+  Styled with \texttt{accent1} (blue) text and rule.
+\end{frame}
+
+% ==================== SLIDE 8: BRIDGE HEADING ===============
+\begin{frame}{Bridge Heading}
+  The \texttt{\textbackslash bridgehead\{\}} command is for
+  transitional text between sections:
+
+  \bridgehead{From theory to experiment\ldots}
+
+  It renders in a muted italic style, signalling a shift in topic
+  without a full section divider.
+\end{frame}
+
+% ============================================================
+%  PART III — MATHS AND TABLES
+% ============================================================
+\renewcommand{\currentpartcolor}{accent3}
+
+\parttitle{accent3}{Part III}{Mathematics and Tables}{Equations, aligned math, and data}
+
+% ==================== SLIDE 9: EQUATIONS ====================
+\begin{frame}{Equations}
+  Inline math uses the standard \texttt{\$...\$} delimiters: $E = mc^2$.
+
+  Display equations:
+  \begin{equation}
+    \hat{H} = -\frac{\hbar^2}{2m}\nabla^2 + V(\mathbf{r})
+  \end{equation}
+
+  Aligned multi-line:
+  \begin{align}
+    \Tr[\hat{\rho}]    &= 1 \\
+    \Tr[\hat{\rho}^2]  &\leq 1
+  \end{align}
+
+  Math shortcuts defined in the preamble:
+  $\ket{\psi} = \alpha\ket{0} + \beta\ket{1}$,\quad
+  $\braket{\phi}{\psi}$,\quad $\expect{\hat{O}}$.
+\end{frame}
+
+% ==================== SLIDE 10: TABLE =======================
+\begin{frame}{Tables with Booktabs}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    \textbf{Method}  & \textbf{Complexity} & \textbf{Fidelity} \\
+    \midrule
+    Brute force       & $O(2^n)$           & $1.000$            \\
+    Stabiliser sim.   & $O(n^3)$           & \hlcell{0.998}     \\
+    Approximate       & $O(n \log n)$      & $0.95$             \\
+    \bottomrule
+  \end{tabular}
+
+  \medskip
+  {\small Use \texttt{booktabs} for clean horizontal rules.
+  The \texttt{\textbackslash hlcell\{\}} command highlights a cell.}
+\end{frame}
+
+% ============================================================
+%  PART IV — FIGURES AND TIKZ
+% ============================================================
+\renewcommand{\currentpartcolor}{accent4}
+
+\parttitle{accent4}{Part IV}{Figures and TikZ Diagrams}{Flowcharts, schematics, and included graphics}
+
+% ==================== SLIDE 11: TIKZ FLOWCHART =============
+\begin{frame}{TikZ Flowchart}
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.2cm and 2cm,
+    block/.style={
+      rectangle, rounded corners=3pt, draw=accent4, fill=accent4!8,
+      minimum width=2.8cm, minimum height=0.9cm,
+      font=\small, align=center
+    },
+    decision/.style={
+      diamond, draw=accent2, fill=accent2!8,
+      minimum width=2cm, minimum height=1cm,
+      font=\small, align=center, aspect=2
+    },
+    arr/.style={-{Stealth[length=5pt]}, thick, mainBlack!70}
+  ]
+    \node[block] (input)  {Input data};
+    \node[block, right=of input] (proc)   {Process};
+    \node[decision, right=of proc] (check) {Valid?};
+    \node[block, right=of check] (output) {Output};
+    \node[block, below=0.8cm of check] (fix)  {Fix errors};
+
+    \draw[arr] (input) -- (proc);
+    \draw[arr] (proc)  -- (check);
+    \draw[arr] (check) -- node[above, font=\scriptsize] {Yes} (output);
+    \draw[arr] (check) -- node[right, font=\scriptsize] {No}  (fix);
+    \draw[arr] (fix.west) -| ([xshift=-0.5cm]proc.south) -- (proc.south);
+  \end{tikzpicture}
+
+  \medskip
+  {\small Nodes use the semantic accent colours for consistent styling.}
+\end{frame}
+
+% ==================== SLIDE 12: TIKZ DIAGRAM ===============
+\begin{frame}{TikZ Schematic Diagram}
+  \centering
+  \begin{tikzpicture}[
+    particle/.style={circle, draw=accent1, fill=accent1!15,
+      minimum size=0.8cm, font=\small\bfseries},
+    interaction/.style={decorate, decoration={snake, amplitude=1.5pt,
+      segment length=6pt}, accent2, thick},
+    lbl/.style={font=\scriptsize, mainBlack!70}
+  ]
+    \node[particle] (A) at (0,0) {$A$};
+    \node[particle] (B) at (4,0) {$B$};
+
+    \draw[interaction] (A) -- node[above, lbl] {interaction} (B);
+    \draw[dashed, mainBlack!40] (-1,-1) rectangle (5,1.2);
+    \node[lbl, anchor=north east] at (5,1.2) {system boundary};
+
+    % Decorative brace
+    \draw[decorate, decoration={brace, amplitude=5pt, raise=3pt}]
+      (A.south) -- (B.south)
+      node[midway, below=8pt, font=\small] {separation $d$};
+  \end{tikzpicture}
+\end{frame}
+
+% ==================== SLIDE 13: INCLUDED GRAPHIC ============
+\begin{frame}{Including External Figures}
+  To include a figure from the \texttt{figures/} directory:
+
+  \begin{center}
+    % \includegraphics[width=0.6\textwidth]{figures/your-figure.pdf}
+    \begin{tikzpicture}
+      \draw[dashed, mainBlack!30, rounded corners=4pt]
+        (0,0) rectangle (6,3);
+      \node[mainBlack!40] at (3,1.5)
+        {\small Replace with \texttt{\textbackslash includegraphics}};
+    \end{tikzpicture}
+  \end{center}
+
+  {\small Supported formats: PDF (vector), PNG (raster).
+  Place files in \texttt{figures/} and reference by relative path.}
+\end{frame}
+
+% ============================================================
+%  NAVIGATION DEMO
+% ============================================================
+\renewcommand{\currentpartcolor}{accent1}
+
+\parttitle{accent1}{Part V}{Navigation System}{Linking main slides to backup slides}
+
+% ==================== SLIDE 14: NAVIGATION ==================
+\hypertarget{nav-demo}{}
+\begin{frame}{Navigation Buttons}
+  This template includes a navigation system for linking between
+  main slides and backup/appendix slides.
+
+  \medskip
+  Three commands are available:
+  \begin{itemize}
+    \item \navblock{Label} — a passive navigation marker
+          (\texttt{\textbackslash navblock\{Label\}})
+    \item \backuplink{backup-detail}{Detail} — jumps to a backup slide
+          (\texttt{\textbackslash backuplink\{label\}\{text\}})
+    \item The backup slide uses \texttt{\textbackslash returnlink}
+          to jump back
+  \end{itemize}
+
+  \medskip
+  Click this to jump to the backup example:
+  \backuplink{backup-detail}{See backup slide}
+\end{frame}
+
+% ============================================================
+%  THANK YOU PAGE (Custom TikZ)
+% ============================================================
+% ==================== SLIDE 15: THANK YOU ====================
+{
+\setbeamertemplate{footline}{}
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[overlay, remember picture]
+    \fill[accent1!8]
+      (current page.south west) rectangle (current page.north east);
+    \fill[accent1]
+      ([yshift=1cm] current page.south west)
+      rectangle ([yshift=1.08cm] current page.south east);
+    \node[anchor=center] at (current page.center) {%
+      \begin{minipage}{0.7\textwidth}
+        \centering
+        {\LARGE\color{mainBlack}\textbf{Thank You}}\\[12pt]
+        {\large\color{mainBlack!60}Questions and Discussion}\\[20pt]
+        {\normalsize\color{mainBlack!50}
+          author@university.edu\\[2pt]
+          \url{https://github.com/username/repo}}
+      \end{minipage}
+    };
+  \end{tikzpicture}
+\end{frame}
+}
+
+% ############################################################
+%  BACKUP / APPENDIX SLIDES
+% ############################################################
+\appendix
+
+% --- Backup slide styling ---
+\setbeamercolor{frametitle}{bg=mainBlack!8, fg=mainBlack!70}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}[overlay, remember picture]
+    \node[anchor=south east, font=\tiny\color{mainBlack!40}]
+      at ([yshift=3pt, xshift=-4pt] current page.south east)
+      {backup \insertframenumber/\inserttotalframenumber};
+  \end{tikzpicture}%
+}
+
+\renewcommand{\currentpartcolor}{mainBlack!50}
+
+% ==================== BACKUP SLIDE: EXAMPLE =================
+\hypertarget{backup-detail}{}
+\begin{frame}{\backuptitle{Detailed Derivation}}
+  This is a backup slide.  It has:
+  \begin{itemize}
+    \item A muted frametitle (gray background)
+    \item A minimal footline (no progress bar)
+    \item The \texttt{[Backup]} prefix via \texttt{\textbackslash backuptitle}
+  \end{itemize}
+
+  \medskip
+  Click to return to the main slides:
+  \returnlink{nav-demo}{Back to navigation demo}
+
+  \medskip
+  Backup slides do not count toward the main slide total
+  (via \texttt{appendixnumberbeamer}).
+\end{frame}
+
+\end{document}
